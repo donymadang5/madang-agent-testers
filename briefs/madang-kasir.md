@@ -7,7 +7,7 @@ only narrows the goal.
 
 - Login screen fields: `Username` and `Password`.
 - Username: `tikitaka`
-- Password: `tokotiki`
+- Password: `tikitaka`
 
 If the app rejects these credentials, stop and report the exact error text. Do not
 try other accounts, do not create one, and do not use "Lupa password".
