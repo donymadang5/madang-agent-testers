@@ -1,70 +1,76 @@
-# Brief: madangpos (kasir POS, akun uji)
+# Brief: madangpos — member discount in Kasir (condition matrix)
 
 Read AGENT_BRIEF.md first: its tools, rules and final report all apply. This brief
 only narrows the goal.
 
-## Account (test store, not a real shop)
+## Account
 
-- Login screen fields: `Username` and `Password`.
-- Username: `tikitaka`
-- Password: `tikitaka`
+- Login screen: `Username` and `Password`.
+- Username: `tikitaka`  Password: `tikitaka`
+- If rejected, stop and report the exact error. Do not try other accounts.
 
-If the app rejects these credentials, stop and report the exact error text. Do not
-try other accounts, do not create one, and do not use "Lupa password".
+## Store and data (so you know what to expect)
 
-## Language
+- UI is Indonesian only. Do not report "not translated" as a bug.
+- Store: CUKUR KERAMAS. You are the owner.
+- One service has a member price: **CUKUR KERAMAS** Rp30.000 → **Rp25.000** for a
+  member (discount Rp5.000). Two other services (JASA) have no member price.
+- 27 regular products (barang/REGULAR): member discount must **never** apply to them.
+- 7 members exist; any of them will do.
+- History already contains transactions that used a member discount.
 
-The app is Indonesian only. Judge labels in Indonesian; do not report "not
-translated" as a bug. Reply in Indonesian in your report.
+## Safety (a real store's data)
 
-## Safety rules (a real store's data)
+- **Never** confirm a payment: no `Bayar`/`Selesai`/`Konfirmasi` that completes the
+  sale. Opening the payment sheet to read it is allowed; close it with back/close.
+- Do not delete or edit services, members, products or transactions. Do not change
+  settings.
+- Printing cannot work on an emulator: close any printer dialog and say so.
+- The cart may keep items between screens: that is fine.
 
-- **Never** tap anything that finishes a payment: `Bayar`, `Selesai`, `Konfirmasi`,
-  `Cetak`, or any button on the payment sheet that confirms money. Opening the
-  payment sheet to read it is fine; stop before confirming.
-- Do not delete services, members, or transactions. Do not open `Pengaturan` items
-  that save changes (`Simpan`), except where the goal below says so.
-- Printing is impossible on an emulator: if a print dialog or printer picker
-  appears, close it and say so in the report.
+## Matrix — do every step, in this order
 
-## Goal
+At each step write down the exact rupiah amounts you see, the screenshot number,
+and pass/fail against "Expected".
 
-As your persona (your phone size, font scale, theme and language settings):
+1. **No member.** Open Kasir, add 1× CUKUR KERAMAS.
+   Expected: line Rp30.000, no `Diskon member` line, no `Hemat diskon member` line.
+2. **Attach a member** (member picker near the top of Kasir).
+   Expected: the CUKUR KERAMAS line becomes Rp25.000 with a line
+   `Diskon member −Rp5.000` under it, and the summary shows
+   `Hemat diskon member Rp5.000`. Total drops by exactly Rp5.000.
+3. **Quantity 2** of the same service.
+   Expected: line 2 × Rp25.000 = Rp50.000, discount Rp10.000 (per unit × qty),
+   not Rp5.000.
+4. **Add a REGULAR product** (any barang, read its price).
+   Expected: the product keeps its normal price, no discount line on it; the
+   `Hemat diskon member` value stays Rp10.000.
+5. **Add a service without a member price** (the other JASA).
+   Expected: it shows its normal price with no `Diskon member` line; the
+   `Hemat` value still only counts CUKUR KERAMAS.
+6. **Remove the member** (clear the customer/member field).
+   Expected: every price returns to normal (CUKUR KERAMAS Rp30.000 ×2 = Rp60.000),
+   and the `Hemat diskon member` line disappears completely.
+7. **Attach a member again.**
+   Expected: the same discount as step 3, applied once (Rp10.000), not doubled.
+8. **Open the payment sheet** (`Bayar`) and only read it.
+   Expected: the same total and the same `Hemat diskon member Rp10.000` line,
+   readable, not cut off by the keyboard or the screen edge. Close it without
+   confirming.
+9. **Leave Kasir for the main menu and come back.**
+   Expected: the cart and the discount are still correct (not reset, not doubled).
+10. **Riwayat.** Open the newest transaction that has a member discount, open its
+    detail.
+    Expected: the member discount is named there (`Diskon member` / `hemat`) and the
+    numbers are consistent with the total.
+11. **Try once with the phone rotated** (if the emulator allows) or at your
+    persona's largest usable layout on the cart sheet and the payment sheet.
+    Expected: no overlapping text, no cut rupiah amounts, every button reachable.
 
-1. Log in with the account above. Land on the main menu (drawer with tiles).
-2. Open **Kasir**.
-3. Add at least two **JASA** (service) items to the cart, for example a haircut or
-   a wash. Note the price shown for each item and the cart total.
-4. Attach a **member** to the transaction (look for a member icon/name near the top
-   of the Kasir screen, or a member picker). Pick any member that already exists.
-   If the store has no member, report that and skip to step 6.
-5. After the member is attached, look at:
-   - each cart line: is there a line reading `Diskon member −Rp…` (minus sign,
-     rupiah amount) under the item?
-   - the cart summary: is there a line reading `Hemat diskon member Rp…`?
-   Read the numbers out loud in the report (item price, discount, total). Check
-   that the total really went down by the discount amount.
-   Then open the payment sheet (`Bayar`) **only to read it**, check the same
-   discount lines are visible and not cut off, and close it without confirming.
-6. Open **Riwayat** (history). Find the newest transaction that has a member
-   discount, open its detail, and check that the discount is named there too
-   (`Diskon member` / `hemat`). If no such transaction exists, say so.
-7. With the member still attached, rotate the phone once (if the emulator allows)
-   or change nothing; mainly check that nothing overlaps, no text is cut, no button
-   is unreachable, and every rupiah amount is readable at your persona's font size.
+## Report
 
-## What to report
-
-For each step: what you saw, screenshot number, and whether it looked right.
-Report as bugs, with plain language:
-
-- cut, overlapping or unreadable text (especially rupiah amounts and the discount
-  lines), buttons hidden behind the keyboard or the bottom edge;
-- a discount line that appears twice, disappears, or whose math does not add up;
-- a member attached but no discount shown for a JASA item (or a discount shown for
-  a non-JASA item);
-- any screen where the app seems stuck, needs two taps, or lost the cart.
-
-Not bugs: English words in log/technical dialogs, missing animations, an empty
-service list on a store that has no services (report it as "store data empty", not
-as a UI bug).
+For each step: PASS or FAIL, the amounts, one screenshot number. Then list the
+bugs in plain language, worst first. A discount that appears on a REGULAR product,
+a doubled discount, a discount that survives removing the member, or a total that
+does not match the discount shown are all serious bugs. An empty store list is
+"store data empty", not a UI bug.
